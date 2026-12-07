@@ -57,7 +57,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const feed = document.getElementById('videoFeed');
-    const fallbackVideo = "https://mixkit.co";
+    const fallbackVideo = "https://googleapis.com";
 
     async function loadVideos() {
       try {
@@ -69,7 +69,7 @@
         }
         querySnapshot.forEach((docSnap) => {
           const data = docSnap.data();
-          const validUrl = (data.videoUrl && data.videoUrl.startsWith("http") && !data.videoUrl.includes("আপনার-আইডি")) ? data.videoUrl : fallbackVideo;
+          const validUrl = (data.videoUrl && data.videoUrl.startsWith("http") && data.videoUrl.endsWith(".mp4")) ? data.videoUrl : fallbackVideo;
           renderCard(docSnap.id, validUrl, data.username || "@adventure_bot", data.caption || "", Number(data.likes) || 0, true);
         });
         setupObserver();

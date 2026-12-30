@@ -1,71 +1,114 @@
 /* =========================================================
-   AKASHVIBE GUARANTEED AUDIO ENGINE (music-bot.js)
+   AKASHVIBE TAP-TO-PAUSE/PLAY & AUTO-SONG ENGINE (Part 1)
    ========================================================= */
 
 const MusicBot = {
   audio: new Audio(),
   isUnlocked: false,
+  isUserPaused: false,
+  lastSongIndex: -1,
   songs: [
     { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xLm1wMw=="), name: "🎵 Chill Vibes Beat 01" },
     { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0yLm1wMw=="), name: "🎵 Romantic Melody 02" },
     { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0zLm1wMw=="), name: "🎵 Deep Bass Groove 03" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy04Lm1wMw=="), name: "🎵 Night Drive Synth 04" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xMC5tcDM="), name: "🎵 Summer Breeze Track 05" }
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy00Lm1wMw=="), name: "🎵 Acoustic Soul 04" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy04Lm1wMw=="), name: "🎵 Night Drive Synth 05" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xMC5tcDM="), name: "🎵 Summer Breeze Track 06" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xMy5tcDM="), name: "🎵 Dreamy Horizon 07" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xNS5tcDM="), name: "🎵 Midnight Lo-Fi 08" }
   ],
 
   init() {
     this.audio.loop = true;
     this.audio.volume = 1.0;
 
-    // বিরক্তিকর পুরনো বাটন হাইড করা ও কমেন্ট বক্স ঠিক রাখা
     const style = document.createElement("style");
     style.innerHTML = `
       .music-controls, #soundBtn { display: none !important; }
       .comment-modal { height: 78% !important; padding-bottom: 65px !important; z-index: 999 !important; }
       .cm-input-box { position: sticky !important; bottom: 0 !important; background: #111 !important; padding: 12px !important; border-top: 1px solid #333 !important; z-index: 1000 !important; }
       .bottom-comment-bar { bottom: 18px !important; z-index: 30 !important; }
+      .pause-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 55px; background: rgba(0,0,0,0.55); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 40; }
     `;
     document.head.appendChild(style);
 
-    // ওয়েবসাইট থেকে বের হলে বা মিনিমাইজ করলে গান সাথে সাথে বন্ধ হবে
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) this.audio.pause();
-      else if (this.isUnlocked && this.audio.src) this.audio.play().catch(() => {});
+      if (document.hidden) {
+        this.audio.pause();
+      } else if (this.isUnlocked && !this.isUserPaused && this.audio.src) {
+        this.audio.play().catch(() => {});
+      }
     });
     window.addEventListener("pagehide", () => this.audio.pause());
 
-    // যেকোনো বাটনে বা ভিডিওতে ক্লিক করলেই গ্যারান্টিযুক্ত গান চালু হবে
-    document.addEventListener("click", () => {
-      if (!this.isUnlocked || this.audio.paused) {
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.tagName === "VIDEO") {
+        const vid = e.target;
+        const card = vid.closest(".card");
         this.isUnlocked = true;
-        this.playRandomSong();
-      }
-    });
 
-    // প্রতিবার নতুন ভিডিওতে স্ক্রল করলে নতুন গান বাজবে
-    let lastCard = null;
-    setInterval(() => {
-      if (document.hidden || !this.isUnlocked) return;
-      document.querySelectorAll(".card").forEach(card => {
-        const rect = card.getBoundingClientRect();
-        if (rect.top >= -50 && rect.bottom <= window.innerHeight + 50) {
-          if (lastCard !== card) {
-            lastCard = card;
-            this.playRandomSong(card);
-          }
+        if (!vid.paused) {
+          vid.pause();
+          this.audio.pause();
+          this.isUserPaused = true;
+          this.showPauseIcon(card, true);
+        } else {
+          this.isUserPaused = false;
+          this.showPauseIcon(card, false);
+          vid.play().catch(() => {});
+          if (!this.audio.src) this.playNewSong(card);
+          else this.audio.play().catch(() => {});
         }
-      });
-    }, 900);
+      } else if (!this.isUnlocked) {
+        this.isUnlocked = true;
+        this.isUserPaused = false;
+        this.playNewSong();
+      }
+    }, true);
+    // নিচে স্ক্রল করে নতুন ভিডিওতে গেলে অটোমেটিক নতুন গান বাজবে (Part 2)
+    document.addEventListener("play", (e) => {
+      if (e.target && e.target.tagName === "VIDEO") {
+        const card = e.target.closest(".card");
+        this.showPauseIcon(card, false);
+        if (this.isUnlocked && !this.isUserPaused) {
+          this.playNewSong(card);
+        }
+      }
+    }, true);
   },
 
-  playRandomSong(activeCard = null) {
-    const pick = this.songs[Math.floor(Math.random() * this.songs.length)];
+  showPauseIcon(card, show) {
+    if (!card) return;
+    let icon = card.querySelector(".pause-indicator");
+    if (show) {
+      if (!icon) {
+        icon = document.createElement("div");
+        icon.className = "pause-indicator";
+        icon.innerText = "▶️";
+        card.appendChild(icon);
+      }
+    } else if (icon) {
+      icon.remove();
+    }
+  },
+
+  playNewSong(activeCard = null) {
+    let nextIndex;
+    do {
+      nextIndex = Math.floor(Math.random() * this.songs.length);
+    } while (nextIndex === this.lastSongIndex && this.songs.length > 1);
+
+    this.lastSongIndex = nextIndex;
+    const pick = this.songs[nextIndex];
+
+    this.audio.pause();
     this.audio.src = pick.url;
+    this.audio.currentTime = 0;
     this.audio.volume = 1.0;
+
     this.audio.play().then(() => {
-      const targetCard = activeCard || document.querySelector(".card");
-      if (targetCard) {
-        const badge = targetCard.querySelector(".bot-badge");
+      if (activeCard) {
+        const badge = activeCard.querySelector(".bot-badge");
         if (badge) {
           badge.style.color = "#ffd700";
           badge.innerText = pick.name;
@@ -74,10 +117,7 @@ const MusicBot = {
     }).catch(() => {});
   },
 
-  toggle() {
-    this.isUnlocked = true;
-    if (this.audio.paused) this.playRandomSong();
-  }
+  toggle() {}
 };
 
 window.addEventListener("DOMContentLoaded", () => MusicBot.init());

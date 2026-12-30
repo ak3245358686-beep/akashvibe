@@ -1,82 +1,128 @@
 /* =========================================================
-   AKASHVIBE CAPCUT VISUAL ENHANCER & DAILY LEARNING AI BOT
+   AKASHVIBE ULTRA-CLEAN UI, CAPCUT ENHANCER & AI BRAIN (Part 1)
    ========================================================= */
 
 const CapCutAI = {
+  millionSongsPool: [],
+  learnedTopics: JSON.parse(localStorage.getItem("av_deep_brain") || '["people lifestyle","creative art","street music","funny moments","travel","dance","aesthetic"]'),
+
   init() {
-    this.injectCapCutLook();
-    this.upgradeCategoriesWithRealCreators();
-    this.startDailyLearningEngine();
+    this.cleanAllClutterUI();
+    this.loadMillionSongStore();
+    this.startAutoMixFeed();
+    this.runCapCutAndLearningEngine();
   },
 
-  // ১. CapCut স্টাইল ভিডিও কালার গ্রেডিং, স্পষ্টতা ও প্রফেশনাল এডিট লেআউট
-  injectCapCutLook() {
+  // ১. উপরের সব অপশন, লম্বা ট্যাগ ও বিরক্তিকর বট লেখা সম্পূর্ণ গায়েব করা
+  cleanAllClutterUI() {
     const style = document.createElement("style");
     style.innerHTML = `
-      /* ফুটেজ ঝকঝকে ও সিনেম্যাটিক করা (CapCut HDR Filter) */
+      /* উপরের সব ক্যাটাগরি বাটন ও অপ্রয়োজনীয় অপশন বন্ধ */
+      .top-bar, .music-controls, #soundBtn, .bot-badge { display: none !important; }
+      
+      /* Upload ও Account বাটন একদম উপরে স্লিম ও প্রিমিয়াম করা */
+      .mb-fab { top: 14px !important; left: 14px !important; opacity: 0.9; }
+      .mb-btn { background: rgba(0, 0, 0, 0.55) !important; backdrop-filter: blur(8px) !important; border: 1px solid rgba(255,255,255,0.25) !important; font-size: 11px !important; padding: 6px 12px !important; box-shadow: none !important; }
+
+      /* CapCut Pro ফুটেজ কালার ও ক্ল্যারিটি এনহ্যান্সার */
       video {
-        filter: contrast(1.08) saturate(1.18) brightness(1.03) !important;
-        transition: filter 0.3s ease;
+        height: calc(100vh - 52px) !important;
+        object-fit: cover !important;
+        filter: contrast(1.12) saturate(1.22) brightness(1.04) !important;
       }
-      /* সুন্দর ও গোছানো ইউজার ইনফো এবং বাটন পজিশন */
-      .info { left: 14px !important; bottom: 72px !important; right: 72px !important; }
-      .act { right: 10px !important; bottom: 78px !important; gap: 14px !important; }
-      .btn { width: 44px !important; height: 44px !important; font-size: 20px !important; background: rgba(0,0,0,0.45) !important; }
+
+      /* ক্যাপশন ছোট ও পরিষ্কার রাখা (হিজিবিজি ট্যাগ থাকবে না) */
+      .cap {
+        max-width: 240px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        font-size: 13px !important;
+        color: #f0f0f0 !important;
+      }
+      .info { bottom: 68px !important; }
+      .act { bottom: 75px !important; }
     `;
     document.head.appendChild(style);
   },
 
-  // ২. মানুষের বানানো ক্রিয়েটিভ ও Out-of-the-Box ভিডিও ক্যাটাগরি যোগ করা
-  upgradeCategoriesWithRealCreators() {
-    const topBar = document.querySelector(".top-bar");
-    if (topBar) {
-      topBar.innerHTML = `
-        <button class="cat-btn active" onclick="changeCat('people lifestyle', this)">🔥 Real Vibes</button>
-        <button class="cat-btn" onclick="changeCat('street dance music', this)">💃 Talent</button>
-        <button class="cat-btn" onclick="changeCat('travel adventure', this)">✈️ Travel</button>
-        <button class="cat-btn" onclick="changeCat('cinematic portrait', this)">🎬 Creators</button>
-        <button class="cat-btn" onclick="changeCat('neon aesthetic', this)">✨ Out of Box</button>
-      `;
-      // শুরুতেই মানুষের ক্রিয়েটিভ ভিডিও লোড করা
-      if (typeof currentQuery !== "undefined" && typeof fetchVideos === "function") {
-        currentQuery = "people lifestyle";
-        fetchVideos(true);
-      }
+  // ২. কোনো অপশন ছাড়াই সব ধরনের মানুষের ভিডিও অটো-মিক্স করে আনা
+  startAutoMixFeed() {
+    const randomTopic = this.learnedTopics[Math.floor(Math.random() * this.learnedTopics.length)];
+    if (typeof currentQuery !== "undefined" && typeof fetchVideos === "function") {
+      currentQuery = randomTopic;
+      fetchVideos(true);
     }
   },
+  // ৩. মিলিয়ন গানের ভান্ডার থেকে অন-ডিমান্ড গান লোড করে MusicBot-এ পাঠানো (Part 2)
+  loadMillionSongStore() {
+    const queries = ["trending hits", "romantic acoustic", "chill lofi beats", "pop instrumental", "indie vibes", "viral reels music"];
+    queries.forEach(q => {
+      const cb = "avMillionCb_" + Math.floor(Math.random() * 999999);
+      window[cb] = (data) => {
+        if (data && data.results && typeof MusicBot !== "undefined") {
+          data.results.forEach(item => {
+            if (item.previewUrl) {
+              MusicBot.songs.push({
+                url: item.previewUrl,
+                name: `🎵 ${item.trackName}`
+              });
+            }
+          });
+        }
+        delete window[cb];
+      };
+      const s = document.createElement("script");
+      s.src = atob("aHR0cHM6Ly9pdHVuZXMuYXBwbGUuY29tL3NlYXJjaD90ZXJtPQ==") + encodeURIComponent(q) + "&media=music&limit=30&callback=" + cb;
+      document.body.appendChild(s);
+    });
+  },
 
-  // ৩. ডেইলি লার্নিং বট (মানুষ কী বানাচ্ছে, কী দেখছে তা শিখে Firebase-এ পাঠানো)
-  startDailyLearningEngine() {
-    const today = new Date().toISOString().split("T")[0];
-    let dailyStats = JSON.parse(localStorage.getItem("av_daily_ai_brain") || `{"date":"${today}","watchedTags":{},"likedSongs":[]}`);
+  // ৪. নীরবে ইউজারের পছন্দ শেখা (Learning Bot) এবং ভিডিও উন্নত করা
+  runCapCutAndLearningEngine() {
+    let watchStart = Date.now();
+    let currentCard = null;
 
-    // ইউজার কোন ভিডিওতে বেশিক্ষণ থাকছে বা লাইক দিচ্ছে তা শেখা
     setInterval(() => {
       document.querySelectorAll(".card").forEach(card => {
+        // ক্যাপশন থেকে হিজিবিজি কমা ও বাড়তি শব্দ ছেঁটে সুন্দর করা
+        const capEl = card.querySelector(".cap");
+        if (capEl && !capEl.dataset.cleaned) {
+          capEl.dataset.cleaned = "1";
+          const cleanWords = capEl.innerText.split(",").slice(0, 3).join(" • ");
+          capEl.innerText = cleanWords || "Creative Moment ✨";
+        }
+
+        // ইউজার কোন ভিডিও কতক্ষণ দেখছে তা গোপনে শেখা
         const rect = card.getBoundingClientRect();
         if (rect.top >= -50 && rect.bottom <= window.innerHeight + 50) {
-          const cap = card.querySelector(".cap")?.innerText || "creative";
-          const song = card.querySelector(".bot-badge")?.innerText || "";
-          const key = cap.split(",")[0].trim();
-
-          dailyStats.watchedTags[key] = (dailyStats.watchedTags[key] || 0) + 1;
-          if (song.includes("🎵") && !dailyStats.likedSongs.includes(song)) {
-            dailyStats.likedSongs.push(song);
+          if (currentCard !== card) {
+            // আগের ভিডিওটি ৫ সেকেন্ডের বেশি দেখলে AI সেটি শিখে নেবে
+            if (currentCard && (Date.now() - watchStart) > 5000) {
+              const likedTag = currentCard.querySelector(".cap")?.innerText.split("•")[0]?.trim();
+              if (likedTag && !this.learnedTopics.includes(likedTag)) {
+                this.learnedTopics.push(likedTag);
+                if (this.learnedTopics.length > 15) this.learnedTopics.shift();
+                localStorage.setItem("av_deep_brain", JSON.stringify(this.learnedTopics));
+              }
+            }
+            currentCard = card;
+            watchStart = Date.now();
           }
-          localStorage.setItem("av_daily_ai_brain", JSON.stringify(dailyStats));
         }
       });
-    }, 5000);
+    }, 1000);
 
-    // প্রতি ৩০ সেকেন্ড পরপর শেখা ডেটাগুলো আপনার Firebase-এ পাঠিয়ে দেওয়া
+    // শেখা ডেটা নিয়মিত আপনার Firebase-এ পাঠিয়ে দেওয়া (কোনো লেখা না দেখিয়ে)
     setInterval(() => {
       if (typeof db !== "undefined" && db) {
+        const today = new Date().toISOString().split("T")[0];
         db.collection("ai_learning_logs").doc(today).set({
-          updatedAt: new Date().toISOString(),
-          learnedPatterns: dailyStats
+          lastActive: new Date().toISOString(),
+          aiPreferredTopics: this.learnedTopics
         }, { merge: true }).catch(() => {});
       }
-    }, 30000);
+    }, 25000);
   }
 };
 

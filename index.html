@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AkashVibe - Reels</title>
+  <title>AkashVibe - Official Reels</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #000; color: #fff; overflow: hidden; display: flex; justify-content: center; }
@@ -13,33 +13,40 @@
     /* উপরের ক্যাটাগরি বার */
     .top-bar { position: absolute; top: 0; width: 100%; z-index: 20; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent); padding: 12px; display: flex; gap: 8px; overflow-x: auto; }
     .top-bar::-webkit-scrollbar { display: none; }
-    .cat-btn { background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 6px 14px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; }
+    .cat-btn { background: rgba(255,255,255,0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 14px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; }
     .cat-btn.active { background: #ff2a5f; border-color: #ff2a5f; font-weight: bold; }
 
-    /* ভিডিও ফিড ও Facebook Reels সাইজ ফিট */
+    /* ফুল-উইডথ ভিডিও ফ্রেম (কালো বর্ডার থাকবে না) */
     #f { height: 100vh; width: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; }
     #f::-webkit-scrollbar { display: none; }
-    .card { position: relative; height: 100vh; width: 100%; scroll-snap-align: start; background: #000; display: flex; align-items: center; justify-content: center; }
-    video { width: 100%; height: 84vh; object-fit: cover; margin-bottom: 35px; border-radius: 10px; background: #111; }
+    .card { position: relative; height: 100vh; width: 100%; scroll-snap-align: start; background: #000; }
+    video { width: 100%; height: calc(100vh - 54px); object-fit: cover; display: block; }
 
-    /* সাউন্ড বাটন */
-    .sound-btn { position: absolute; top: 62px; right: 15px; z-index: 25; background: rgba(255,42,95,0.9); border: 2px solid #fff; color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 19px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+    /* নিচের কালো শ্যাডো গ্রেডিয়েন্ট যাতে লেখা ও বাটন স্পষ্ট দেখা যায় */
+    .overlay-grad { position: absolute; bottom: 54px; left: 0; width: 100%; height: 40%; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); pointer-events: none; z-index: 10; }
 
-    /* ডানপাশের অ্যাকশন বাটন (Like, Comment, Share, Save) */
-    .act { position: absolute; right: 12px; bottom: 95px; display: flex; flex-direction: column; gap: 16px; align-items: center; z-index: 15; }
+    /* মিউজিক বট কন্ট্রোল বাটন */
+    .music-controls { position: absolute; top: 62px; right: 12px; z-index: 25; display: flex; gap: 8px; }
+    .sound-btn { background: rgba(255,42,95,0.9); border: 2px solid #fff; color: #fff; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+
+    /* প্রিমিয়াম ডানপাশের অ্যাকশন বাটন */
+    .act { position: absolute; right: 12px; bottom: 75px; display: flex; flex-direction: column; gap: 18px; align-items: center; z-index: 15; }
     .act-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-    .btn { background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 23px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-    .btn.liked { color: #ff2a5f; background: rgba(255,42,95,0.25); }
-    .cnt { font-size: 12px; font-weight: bold; margin-top: 3px; text-shadow: 1px 1px 3px #000; }
+    .btn { background: rgba(255,255,255,0.15); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 22px; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .btn.liked { color: #ff2a5f; background: rgba(255,42,95,0.3); border-color: #ff2a5f; }
+    .cnt { font-size: 12px; font-weight: 600; margin-top: 4px; text-shadow: 1px 1px 3px #000; }
 
-    /* নিচের প্রোফাইল ও ক্যাপশন (Reels স্টাইল) */
-    .info { position: absolute; left: 14px; bottom: 62px; right: 75px; z-index: 15; text-shadow: 1px 1px 4px #000; }
-    .usr { font-weight: bold; font-size: 15px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-    .follow-btn { background: transparent; border: 1px solid #fff; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .cap { font-size: 13px; color: #f1f1f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* সুন্দর প্রোফাইল, ফলো ও ক্যাপশন ডিজাইন */
+    .info { position: absolute; left: 14px; bottom: 70px; right: 75px; z-index: 15; }
+    .usr-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(45deg, #ff2a5f, #ff9900); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; border: 1.5px solid #fff; }
+    .usr { font-weight: bold; font-size: 15px; text-shadow: 1px 1px 3px #000; }
+    .follow-btn { background: rgba(255,255,255,0.15); border: 1px solid #fff; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .cap { font-size: 13px; color: #f5f5f5; line-height: 1.3; text-shadow: 1px 1px 3px #000; }
+    .bot-badge { font-size: 11px; color: #4caf50; margin-top: 4px; font-weight: bold; }
 
     /* একদম নিচে 'Add a comment...' বার */
-    .bottom-comment-bar { position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 20; background: rgba(35,35,35,0.9); border: 1px solid #444; border-radius: 25px; padding: 10px 16px; color: #bbb; font-size: 13px; cursor: pointer; }
+    .bottom-comment-bar { position: absolute; bottom: 8px; left: 12px; right: 12px; height: 40px; z-index: 20; background: #1c1c1c; border: 1px solid #333; border-radius: 20px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; color: #aaa; font-size: 13px; cursor: pointer; }
 
     /* কমেন্ট বক্স পপ-আপ */
     .comment-modal { position: absolute; bottom: -100%; left: 0; width: 100%; height: 65%; background: #181818; border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 60; transition: bottom 0.3s ease; display: flex; flex-direction: column; }
@@ -60,27 +67,22 @@
 <body>
 
 <div class="app-container">
-  <!-- ক্যাটাগরি মেনু -->
   <div class="top-bar">
-    <button class="cat-btn active" onclick="changeCat('trending', this)">🔥 Reels</button>
+    <button class="cat-btn active" onclick="changeCat('trending', this)">🔥 For You</button>
     <button class="cat-btn" onclick="changeCat('nature', this)">🌿 Nature</button>
     <button class="cat-btn" onclick="changeCat('city', this)">🌃 City</button>
     <button class="cat-btn" onclick="changeCat('ocean', this)">🌊 Ocean</button>
     <button class="cat-btn" onclick="changeCat('cute animals', this)">🐾 Animals</button>
   </div>
 
-  <!-- সাউন্ড বাটন -->
-  <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔇</button>
+  <!-- মিউজিক বট কন্ট্রোল (সাউন্ড অন/অফ এবং গান পরিবর্তন) -->
+  <div class="music-controls">
+    <button class="sound-btn" onclick="MusicBot.nextTrack()" title="গান পরিবর্তন করুন">🎵</button>
+    <button class="sound-btn" id="soundBtn" onclick="MusicBot.toggle()">🔇</button>
+  </div>
 
-  <!-- ভিডিও ফিড -->
   <div id="f"></div>
 
-  <!-- কার্যকরী ব্যাকগ্রাউন্ড মিউজিক -->
-  <audio id="bgMusic" loop preload="auto">
-    <source src="https://soundhelix.com" type="audio/mpeg">
-  </audio>
-
-  <!-- কমেন্ট সেকশন বক্স -->
   <div class="comment-modal" id="commentModal">
     <div class="cm-header">Comments <button class="cm-close" onclick="closeComments()">✖</button></div>
     <div class="cm-list" id="cmList"></div>
@@ -104,32 +106,17 @@
   let currentQuery = "";
   let page = 1;
   let isLoading = false;
-  let isSoundOn = false;
   let activeVideoId = null;
 
   const feed = document.getElementById("f");
-  const bgMusic = document.getElementById("bgMusic");
-  const soundBtn = document.getElementById("soundBtn");
   const commentsData = {};
-
-  function toggleSound() {
-    isSoundOn = !isSoundOn;
-    soundBtn.innerText = isSoundOn ? "🔊" : "🔇";
-    document.querySelectorAll("video").forEach(v => v.muted = !isSoundOn);
-    if (isSoundOn) {
-      bgMusic.volume = 0.45;
-      bgMusic.play().catch(e => console.log("Audio play error:", e));
-    } else {
-      bgMusic.pause();
-    }
-  }
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       const vid = entry.target.querySelector("video");
       if (!vid) return;
       if (entry.isIntersecting) {
-        vid.muted = !isSoundOn;
+        vid.muted = !(typeof MusicBot !== "undefined" && MusicBot.isPlaying);
         vid.play().catch(() => {});
       } else {
         vid.pause();
@@ -140,15 +127,18 @@
   function addCard(id, videoUrl, user, tags, likes) {
     if (!commentsData[id]) {
       commentsData[id] = [
-        { user: "akash_vibe", text: "অসাধারণ রিলস! ❤️🔥" },
-        { user: "reels_lover", text: "খুব সুন্দর হয়েছে 😍" }
+        { user: "akash_vibe", text: "MasterBot দ্বারা ভেরিফাইড! দারুণ ভিডিও ❤️🔥" },
+        { user: "music_lover", text: "ব্যাকগ্রাউন্ড মিউজিকটা অসাধারণ 😍🎵" }
       ];
     }
 
+    const firstLetter = user.charAt(0).toUpperCase();
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      <video src="${videoUrl}" loop playsinline autoplay muted onclick="toggleSound()"></video>
+      <video src="${videoUrl}" loop playsinline autoplay muted onclick="MusicBot.toggle()"></video>
+      <div class="overlay-grad"></div>
+
       <div class="act">
         <div class="act-item" onclick="likeVid(this)">
           <button class="btn">🤍</button>
@@ -167,11 +157,21 @@
           <div class="cnt">Save</div>
         </div>
       </div>
+
       <div class="info">
-        <div class="usr">@${user} <button class="follow-btn" onclick="this.innerText='Following'">Follow</button></div>
+        <div class="usr-row">
+          <div class="avatar">${firstLetter}</div>
+          <div class="usr">@${user}</div>
+          <button class="follow-btn" onclick="this.innerText='Following'; this.style.background='#ff2a5f';">Follow</button>
+        </div>
         <div class="cap">${tags}</div>
+        <div class="bot-badge">🤖 Checked & Verified by MasterBot</div>
       </div>
-      <div class="bottom-comment-bar" onclick="openComments(${id})">Add a comment...</div>
+
+      <div class="bottom-comment-bar" onclick="openComments(${id})">
+        <span>Add a comment...</span>
+        <span>❤️ 😂 🔥</span>
+      </div>
     `;
     feed.appendChild(card);
     observer.observe(card);
@@ -219,6 +219,7 @@
     const input = document.getElementById("cmInput");
     const text = input.value.trim();
     if (!text || !activeVideoId) return;
+    if (typeof MasterBot !== "undefined" && !MasterBot.checkSafety(text)) return;
     commentsData[activeVideoId].push({ user: "you", text: text });
     input.value = "";
     renderComments();
@@ -252,21 +253,22 @@
     if (isLoading) return;
     isLoading = true;
     if (reset) {
-      feed.innerHTML = `<div class="ld">Reels লোড হচ্ছে...</div>`;
+      feed.innerHTML = `<div class="ld">🤖 MasterBot ভিডিও চেক ও ভেরিফাই করছে...</div>`;
       page = 1;
     }
     try {
       const qParam = currentQuery ? `&q=${encodeURIComponent(currentQuery)}` : "";
-      // orientation=vertical দেওয়ায় শুধু লম্বা Reels ভিডিও আসবে
       const url = `${API_ENDPOINT}?key=${PIXABAY_KEY}${qParam}&orientation=vertical&per_page=15&page=${page}&safesearch=true`;
       const res = await fetch(url);
       const data = await res.json();
       if (reset) feed.innerHTML = "";
       if (data.hits && data.hits.length > 0) {
         data.hits.sort(() => Math.random() - 0.5).forEach(item => {
+          // MasterBot প্রতিটি ভিডিও চেক করে নিরাপদ হলে তবেই দেখাবে
+          const isSafe = typeof MasterBot !== "undefined" ? MasterBot.checkSafety(item.tags || "") : true;
           const vidUrl = item.videos?.medium?.url || item.videos?.small?.url;
-          if (vidUrl) {
-            addCard(item.id, vidUrl, item.user.replace(/\s+/g, '_'), item.tags, item.likes || 240);
+          if (isSafe && vidUrl) {
+            addCard(item.id, vidUrl, item.user.replace(/\s+/g, '_'), item.tags, item.likes || 310);
           }
         });
         page++;
@@ -293,6 +295,9 @@
 
   fetchVideos(true);
 </script>
+<script src="music-bot.js"></script>
 <script src="master-bot.js"></script>
 </body>
 </html>
+
+

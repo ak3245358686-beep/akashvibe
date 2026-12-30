@@ -266,7 +266,8 @@
         data.hits.sort(() => Math.random() - 0.5).forEach(item => {
           // MasterBot প্রতিটি ভিডিও চেক করে নিরাপদ হলে তবেই দেখাবে
           const isSafe = typeof MasterBot !== "undefined" ? MasterBot.checkSafety(item.tags || "") : true;
-          const vidUrl = item.videos?.medium?.url || item.videos?.small?.url;
+                    const vidUrl = item.videos?.small?.url || item.videos?.medium?.url;
+
           if (isSafe && vidUrl) {
             addCard(item.id, vidUrl, item.user.replace(/\s+/g, '_'), item.tags, item.likes || 310);
           }

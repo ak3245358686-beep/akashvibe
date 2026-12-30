@@ -1,24 +1,23 @@
 /* =========================================================
-   AKASHVIBE DIRECT AUDIO ENGINE (100% Working - music-bot.js)
+   AKASHVIBE GUARANTEED AUDIO ENGINE (music-bot.js)
    ========================================================= */
 
 const MusicBot = {
   audio: new Audio(),
   isUnlocked: false,
-  // ফরম্যাটিং এড়াতে এনকোড করা আসল কার্যকরী MP3 গানের লিংক
   songs: [
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xLm1wMw=="), name: "Chill Vibes Beat 01" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0yLm1wMw=="), name: "Romantic Melody 02" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0zLm1wMw=="), name: "Deep Bass Groove 03" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy04Lm1wMw=="), name: "Night Drive Synth 04" },
-    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xMC5tcDM="), name: "Summer Breeze Track 05" }
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xLm1wMw=="), name: "🎵 Chill Vibes Beat 01" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0yLm1wMw=="), name: "🎵 Romantic Melody 02" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0zLm1wMw=="), name: "🎵 Deep Bass Groove 03" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy04Lm1wMw=="), name: "🎵 Night Drive Synth 04" },
+    { url: atob("aHR0cHM6Ly93d3cuc291bmRoZWxpeC5jb20vZXhhbXBsZXMvbXAzL1NvdW5kSGVsaXgtU29uZy0xMC5tcDM="), name: "🎵 Summer Breeze Track 05" }
   ],
 
   init() {
     this.audio.loop = true;
     this.audio.volume = 1.0;
 
-    // বিরক্তিকর পুরনো বাটন হাইড করা এবং কমেন্ট বক্স ঠিক রাখা
+    // বিরক্তিকর পুরনো বাটন হাইড করা ও কমেন্ট বক্স ঠিক রাখা
     const style = document.createElement("style");
     style.innerHTML = `
       .music-controls, #soundBtn { display: none !important; }
@@ -35,15 +34,13 @@ const MusicBot = {
     });
     window.addEventListener("pagehide", () => this.audio.pause());
 
-    // স্ক্রিনে টাচ করলেই গান চালু হবে
-    const startAudio = () => {
-      if (!this.isUnlocked) {
+    // যেকোনো বাটনে বা ভিডিওতে ক্লিক করলেই গ্যারান্টিযুক্ত গান চালু হবে
+    document.addEventListener("click", () => {
+      if (!this.isUnlocked || this.audio.paused) {
         this.isUnlocked = true;
         this.playRandomSong();
       }
-    };
-    window.addEventListener("touchstart", startAudio, { once: true });
-    window.addEventListener("click", startAudio, { once: true });
+    });
 
     // প্রতিবার নতুন ভিডিওতে স্ক্রল করলে নতুন গান বাজবে
     let lastCard = null;
@@ -65,24 +62,21 @@ const MusicBot = {
     const pick = this.songs[Math.floor(Math.random() * this.songs.length)];
     this.audio.src = pick.url;
     this.audio.volume = 1.0;
-    this.audio.play().catch(() => {});
-
-    const targetCard = activeCard || document.querySelector(".card");
-    if (targetCard) {
-      const badge = targetCard.querySelector(".bot-badge");
-      if (badge) {
-        badge.style.color = "#ffd700";
-        badge.innerText = "🎵 " + pick.name;
+    this.audio.play().then(() => {
+      const targetCard = activeCard || document.querySelector(".card");
+      if (targetCard) {
+        const badge = targetCard.querySelector(".bot-badge");
+        if (badge) {
+          badge.style.color = "#ffd700";
+          badge.innerText = pick.name;
+        }
       }
-    }
+    }).catch(() => {});
   },
 
   toggle() {
     this.isUnlocked = true;
-    if (this.audio.paused) {
-      if (!this.audio.src) this.playRandomSong();
-      else this.audio.play().catch(() => {});
-    }
+    if (this.audio.paused) this.playRandomSong();
   }
 };
 

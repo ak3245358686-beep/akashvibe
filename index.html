@@ -1,91 +1,157 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AkashVibe</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#000;color:#fff;overflow:hidden;height:100dvh;width:100vw}
-.top{position:fixed;top:0;width:100%;z-index:20;display:flex;justify-content:space-between;padding:15px 20px;background:linear-gradient(#000b,transparent)}
-.logo{color:#ff2a5f;font-size:22px;font-weight:800}
-.tab{font-size:16px;font-weight:700;border-bottom:2px solid #ff2a5f}
-.feed{height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory}
-.feed::-webkit-scrollbar{display:none}
-.card{position:relative;height:100dvh;scroll-snap-align:start;background:#111}
-video{width:100%;height:100%;object-fit:cover}
-.act{position:absolute;right:14px;bottom:110px;z-index:15;display:flex;flex-direction:column;gap:18px;align-items:center}
-.btn{background:#fff3;border:none;color:#fff;width:46px;height:46px;border-radius:50%;font-size:20px}
-.cnt{font-size:13px;font-weight:600;text-align:center}
-.info{position:absolute;left:16px;bottom:75px;right:80px;z-index:15;text-shadow:0 1px 4px #000}
-.usr{font-size:16px;font-weight:700;margin-bottom:5px}
-.bdg{background:#ff2a5f;font-size:11px;padding:2px 6px;border-radius:5px}
-.cap{font-size:14px;color:#eee}
-.nav{position:fixed;bottom:0;width:100%;height:56px;z-index:20;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;align-items:center}
-.itm{color:#aaa;font-size:13px;font-weight:600}
-.add{background:linear-gradient(45deg,#00f2fe,#ff2a5f);padding:5px 15px;border-radius:8px;font-weight:800;font-size:18px}
-.ld{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AkashVibe HD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #000; color: #fff; overflow: hidden; height: 100dvh; width: 100vw; }
+    .top { position: fixed; top: 0; width: 100%; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); }
+    .logo { color: #ff2a5f; font-size: 22px; font-weight: 800; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: #ff2a5f; }
+    .feed { height: 100dvh; overflow-y: scroll; scroll-snap-type: y mandatory; }
+    .feed::-webkit-scrollbar { display: none; }
+    .card { position: relative; height: 100dvh; scroll-snap-align: start; background: #111; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .act { position: absolute; right: 14px; bottom: 110px; z-index: 15; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+    .btn { background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); border: none; color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+    .cnt { font-size: 12px; text-align: center; margin-top: 3px; font-weight: 600; text-shadow: 0 1px 3px #000; }
+    .info { position: absolute; left: 16px; bottom: 75px; right: 80px; z-index: 15; text-shadow: 0 1px 4px #000; }
+    .usr { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .bdg { background: linear-gradient(45deg, #00f2fe, #ff2a5f); padding: 2px 7px; border-radius: 5px; font-size: 11px; margin-left: 5px; }
+    .cap { font-size: 14px; color: #f0f0f0; line-height: 1.4; }
+    .nav { position: fixed; bottom: 0; width: 100%; height: 56px; z-index: 20; background: #000; border-top: 1px solid #222; display: flex; justify-content: space-around; align-items: center; }
+    .itm { color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ld { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; z-index: 10; background: rgba(0,0,0,0.7); padding: 12px 20px; border-radius: 12px; }
+  </style>
 </head>
 <body>
-<div class="top"><div class="logo">AkashVibe</div><div class="tab">ফর ইউ 🔥</div></div>
-<div class="feed" id="f"><div class="ld">লোড হচ্ছে...</div></div>
-<div class="nav">
-<div class="itm" style="color:#fff" onclick="location.reload()">🤖 বট</div>
-<div class="add" onclick="alert('শীঘ্রই আসছে!')">+</div>
-<div class="itm" style="color:#fff" onclick="alert('@adventure_bot')">👤 প্রোফাইল</div>
-</div>
-<script type="module">
-const b="aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yLw==";
-const{initializeApp}=await import(atob(b)+"firebase-app.js");
-const{getFirestore,collection,getDocs,doc,updateDoc,increment}=await import(atob(b)+"firebase-firestore.js");
-const cfg={
-apiKey:"AIzaSyBhPeo7w13sTLzzRKE9844C-cKJMtR3Bsw",
-authDomain:atob("YWthc2h2aWJlLWQ5YzU5LmZpcmViYXNlYXBwLmNvbQ=="),
-projectId:"akashvibe-d9c59",
-storageBucket:"akashvibe-d9c59.firebasestorage.app",
-messagingSenderId:"129827152174",
-appId:"1:129827152174:web:ee0df8a19a9c2381f2dabf"
-};
-const db=getFirestore(initializeApp(cfg));
-const f=document.getElementById('f');
-const def=atob("aHR0cHM6Ly93d3cudzNzY2hvb2xzLmNvbS9odG1sL21vdl9iYmsubXA0");
-function add(id,u,usr,c,l,live){
-const d=document.createElement('div');
-d.className='card';
-d.innerHTML=`<video src="${u}" loop playsinline autoplay muted controls onclick="this.muted=!this.muted"></video>
-<div class="act">
-<div><button class="btn lb">❤️</button><div class="cnt" id="l-${id}">${l}</div></div>
-<div><button class="btn" onclick="alert('শীঘ্রই আসছে!')">💬</button><div class="cnt">১২</div></div>
-</div>
-<div class="info"><div class="usr">${usr} <span class="bdg">AI</span></div><div class="cap">${c}</div></div>`;
-f.appendChild(d);
-d.querySelector('.lb').onclick=async()=>{
-const el=document.getElementById('l-'+id);
-el.innerText=+el.innerText+1;
-if(live)await updateDoc(doc(db,"videos",id),{likes:increment(1)}).catch(()=>{});
-};
-}
-(async()=>{
-try{
-const s=await getDocs(collection(db,"videos"));
-f.innerHTML='';
-if(s.empty){add("1",def,"@adventure_bot","নতুন রোমাঞ্চকর যাত্রা 🚀🔥",51,0);return;}
-s.forEach(x=>{
-const v=x.data();
-const u=(v.videoUrl&&v.videoUrl.endsWith(".mp4"))?v.videoUrl:def;
-add(x.id,u,v.username||"@adventure_bot",v.caption||"",+v.likes||0,1);
-});
-const o=new IntersectionObserver(e=>e.forEach(i=>{
-const v=i.target.querySelector('video');
-i.isIntersecting?v.play().catch(()=>{}):v.pause();
-}),{threshold:.6});
-document.querySelectorAll('.card').forEach(c=>o.observe(c));
-}catch(e){
-f.innerHTML='';
-add("1",def,"@adventure_bot","নতুন রোমাঞ্চকর যাত্রা 🚀🔥",51,0);
-}
-})();
-</script>
+  <div class="top">
+    <div class="logo">AkashVibe</div>
+    <div class="cats">
+      <button class="cat-btn active" onclick="changeCat('cute animals', this)">কিউট প্রাণী 🐼</button>
+      <button class="cat-btn" onclick="changeCat('nature waterfall', this)">প্রকৃতি 🌿</button>
+      <button class="cat-btn" onclick="changeCat('cartoon animation', this)">কার্টুন 🎨</button>
+      <button class="cat-btn" onclick="changeCat('funny kids', this)">ফানি 😂</button>
+      <button class="cat-btn" onclick="changeCat('space galaxy', this)">মহাকাশ 🚀</button>
+    </div>
+  </div>
+
+  <div class="feed" id="f"><div class="ld">হাজারো HD ভিডিও লোড হচ্ছে...</div></div>
+
+  <div class="nav">
+    <div class="itm" onclick="location.reload()">🏠 হোম</div>
+    <div class="itm" onclick="loadMore()">🔄 নতুন ভিডিও</div>
+    <div class="itm" onclick="alert('AkashVibe HD Unlimited Streamer 🔥')">👤 প্রোফাইল</div>
+  </div>
+  <script>
+    const PIXABAY_KEY = "59482412-a1c6f86b27dd8dc1b81a9886c";
+    
+    let currentQuery = "cute animals";
+    let page = Math.floor(Math.random() * 5) + 1;
+    let isLoading = false;
+    const feed = document.getElementById("f");
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const vid = entry.target.querySelector("video");
+        if (!vid) return;
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    }, { threshold: 0.65 });
+
+    function addCard(id, videoUrl, user, tags, likes) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <video src="${videoUrl}" loop playsinline autoplay muted onclick="this.muted = !this.muted"></video>
+        <div class="act">
+          <div>
+            <button class="btn" onclick="likeVid(this)">❤️</button>
+            <div class="cnt">${likes}</div>
+          </div>
+          <div>
+            <a class="btn" href="${videoUrl}" download="AkashVibe_${id}.mp4" target="_blank">⬇️</a>
+            <div class="cnt">সেভ</div>
+          </div>
+        </div>
+        <div class="info">
+          <div class="usr">@${user} <span class="bdg">HD 4K</span></div>
+          <div class="cap">${tags} (সাউন্ড অন করতে ভিডিওতে টাচ করুন 🔊)</div>
+        </div>
+      `;
+      feed.appendChild(card);
+      observer.observe(card);
+    }
+
+    function likeVid(btn) {
+      const cntEl = btn.nextElementSibling;
+      if (!btn.dataset.liked) {
+        btn.dataset.liked = "1";
+        btn.style.background = "#ff2a5f";
+        cntEl.innerText = parseInt(cntEl.innerText) + 1;
+      }
+    }
+
+    async function fetchVideos(reset = false) {
+      if (isLoading) return;
+      isLoading = true;
+      if (reset) {
+        feed.innerHTML = '<div class="ld">নতুন HD ভিডিও লোড হচ্ছে...</div>';
+        page = 1;
+      }
+
+      try {
+        const apiBase = "https://pixabay.com";
+        const url = `${apiBase}?key=${PIXABAY_KEY}&q=${encodeURIComponent(currentQuery)}&per_page=20&page=${page}&safesearch=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        if (reset) feed.innerHTML = "";
+        
+        if (data.hits && data.hits.length > 0) {
+          const shuffled = data.hits.sort(() => Math.random() - 0.5);
+          shuffled.forEach(item => {
+            const vidUrl = item.videos.medium.url || item.videos.small.url;
+            addCard(item.id, vidUrl, item.user.replace(/\s+/g, '_'), item.tags, item.likes || Math.floor(Math.random() * 500 + 50));
+          });
+          page++;
+        } else if (reset) {
+          feed.innerHTML = '<div class="ld">ভিডিও লোড হচ্ছে, আবার চেষ্টা করুন!</div>';
+        }
+      } catch (err) {
+        if (reset) feed.innerHTML = '<div class="ld">ইন্টারনেট কানেকশন চেক করুন!</div>';
+      }
+      isLoading = false;
+    }
+
+    function changeCat(query, btnEl) {
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      currentQuery = query;
+      fetchVideos(true);
+    }
+
+    function loadMore() {
+      page = Math.floor(Math.random() * 15) + 1;
+      fetchVideos(true);
+    }
+
+    feed.addEventListener("scroll", () => {
+      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 300) {
+        fetchVideos(false);
+      }
+    });
+
+    fetchVideos(true);
+  </script>
 </body>
 </html>

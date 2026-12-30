@@ -160,7 +160,8 @@
           feed.innerHTML = `<div class="ld">এই ক্যাটাগরিতে আর কোনো ভিডিও পাওয়া যায়নি!</div>`;
         }
       } catch (err) {
-        if (reset) feed.innerHTML = `<div class="ld">ইন্টারনেট কানেকশন বা API চেক করুন!</div>`;
+                if (reset) feed.innerHTML = `<div class="ld">Error: ${err.message}</div>`;
+
       } finally {
         isLoading = false;
       }
